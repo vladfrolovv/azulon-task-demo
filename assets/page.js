@@ -17,7 +17,8 @@ const update = (video) => {
 const watcher = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     isIntersecting ? visible.add(target) : visible.delete(target);
-    update(target);
+    // Wait a moment, so a fast scroll does not start every video on the way.
+    setTimeout(() => update(target), 200);
   }
 }, { threshold: 0.25 });
 $$("video").forEach((video) => watcher.observe(video));
@@ -33,6 +34,16 @@ pause.addEventListener("click", () => {
   update(hero);
 });
 showPause();
+
+/* Load and decode the pictures while the page is idle, so a fast scroll does not wait for them. */
+
+addEventListener("load", async () => {
+  for (const image of $$('img[loading="lazy"]')) {
+    await new Promise((next) => (window.requestIdleCallback ?? setTimeout)(next));
+    image.loading = "eager";
+    await image.decode().catch(() => {});
+  }
+});
 
 /* The game loads on the first click, in place. */
 
@@ -78,7 +89,15 @@ function startGame() {
     showBanner: (message, type) => { if (type === "error") fail(message); },
   }, (progress) => {
     bar.style.width = `${Math.round(progress * 100)}%`;
-  }).then(() => {
+  }).then(({ Module }) => {
+    // The game takes most of the page's time, so it stops while it is off screen.
+    let running = true;
+    new IntersectionObserver((entries) => {
+      const wanted = entries.at(-1).isIntersecting;
+      if (wanted === running) return;
+      running = wanted;
+      wanted ? Module.resumeMainLoop() : Module.pauseMainLoop();
+    }).observe(frame);
     frame.dataset.state = "ready";
     canvas.focus({ preventScroll: true });
   }).catch(fail);

@@ -4,11 +4,14 @@ The landing page and the browser build of [Azulon Task](https://github.com/vladf
 
 **Play:** https://vladfrolovv.github.io/azulon-task-demo/
 
+**Video walkthrough:** https://vladfrolovv.github.io/azulon-task-demo/video/
+
 ## What is here
 
 | Path | What |
 | --- | --- |
-| `index.html`, `assets/style.css`, `assets/page.js` | The landing page. Plain HTML, CSS and JavaScript, no build step. |
+| `index.html`, `assets/style.css`, `assets/page.js`, `assets/player.js` | The landing page. Plain HTML, CSS and JavaScript, no build step. |
+| `video/` | The page with the walkthrough video from YouTube. |
 | `assets/video/` | Gameplay video and the short loops, 60 fps, recorded from the game. |
 | `assets/img/` | Pictures of all 35 items and the vans, rendered from the game. |
 | `play/Build/` | The WebGL build, about 12 MB. The page loads it when you press Play. |
